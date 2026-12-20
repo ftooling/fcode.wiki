@@ -17,14 +17,20 @@ precedence order:
 | Scope | Root |
 |---|---|
 | built-in | shipped inside the daemon binary |
-| workspace | `<workspace>/.agents/skills/<name>/SKILL.md` |
-| user | `~/.config/fcode/skills/<name>/SKILL.md` |
+| workspace | `<workspace>/.fcode/skills/<name>/SKILL.md` |
+| workspace (legacy) | `<workspace>/.agents/skills/<name>/SKILL.md` |
+| global | `~/.config/fcode/skills/<name>/SKILL.md` |
 
 The built-in `swarm` skill ships in the binary and registers the `/swarm`
 command: autonomous parallel specialist subagents for complex multi-file tasks,
 or a manual `/swarm <goal>`. It appears in `fcode skills list` with scope
-`builtin` and toggles through the `plugins.json` entry `swarm`; a missing file
-or entry means enabled. A user or workspace skill can never shadow it.
+`builtin` and toggles through the `plugins.json` entry `plugins.swarm`; file
+skills toggle through `skills.<name>`. A missing file or entry means enabled. A
+workspace or global skill can never shadow it. The desktop **Plugins & Skills**
+page keeps Plugins and Skills in separate tabs: the Skills tab lists built-in,
+global and workspace sources, toggles them, scaffolds a new skill, and opens
+either skills folder; `/api/v1/skills` exposes the same operations. The TUI
+`/skills` command lists the same sources and enabled state.
 
 The description shown in listings comes from the front matter `description:`
 field, falling back to the first `# ` heading within the first 40 lines.
@@ -46,7 +52,7 @@ fcode skills install https://github.com/example/release-notes-skill \
 Rules:
 
 - the source must be an `https://` Git URL with no whitespace and no `..`;
-- `--pin` must be exactly 40 hexadecimal characters — branch and tag names are
+- `--pin` must be exactly 40 hexadecimal characters: branch and tag names are
   rejected;
 - the repository must contain `SKILL.md` at its root, otherwise the install is
   rolled back;
@@ -54,18 +60,19 @@ Rules:
   install.
 
 With no installed skills present, `list` shows the built-in `swarm` entry and
-the hint `add .agents/skills/<name>/SKILL.md`.
+the hint `add .fcode/skills/<name>/SKILL.md`.
 
 ## Plugins
 
 A plugin is a directory containing an `fcode-plugin.toml` manifest, wired
 through the `fcode-plugin` Cordis DI runtime using `inject`/`provide`
-semantics. The plugins view also lists the built-in `swarm` plugin alongside
-discovered ones.
+semantics. Plugins live in their own tab, separate from built-in and file
+skills; each card shows version, scope, status and declared permissions, with
+raw config and global/workspace folder actions.
 
 ```toml
 name = "release-notes"
-version = "1.0.1"
+version = "1.0.2"
 description = "Draft release notes from the journal"
 capabilities = ["process", "files"]
 
@@ -87,7 +94,7 @@ runtime; they are registered in `~/.config/fcode/middlewares.toml`.
 Validation is strict: the manifest is capped at 256 KiB, `name` must match
 `[a-z0-9_-]` and fit in 1..=48 bytes, capabilities must be one of `process`,
 `files`, `network`, command names must match `[a-z0-9-]`, and executables must
-be bare program names — a path separator or `..` is rejected.
+be bare program names: a path separator or `..` is rejected.
 
 ```bash
 fcode plugins list                # name, scope, enabled flag, version, description
@@ -109,11 +116,11 @@ enabled is listed as `off`. The empty-state hint is
 
 Three example plugins are provided in `examples/plugins/`:
 
-- **`example-diagnostics`** — runs `fcode doctor` and journals the output;
+- **`example-diagnostics`**: runs `fcode doctor` and journals the output;
   demonstrates `inject`/`provide` for health-check tools.
-- **`example-summariser`** — reads the last journal entry and posts a short
+- **`example-summariser`**: reads the last journal entry and posts a short
   summary; demonstrates a middleware that strips token usage metadata.
-- **`example-translator`** — translates the last assistant response into
+- **`example-translator`**: translates the last assistant response into
   Turkish using an OpenAI-compatible route; demonstrates a plugin with the
   `network` capability.
 
@@ -177,6 +184,15 @@ panel and the API both use it) a server can also be registered over
 - Every URL passes the SSRF guard: loopback, private, link-local, and metadata
   addresses are rejected for remote servers, same as everywhere else.
 
+### Desktop MCP flow and raw config
+
+The desktop MCP page uses two clear tabs: **Local (stdio)** (name, command,
+arguments) and **Remote (HTTP/SSE)** (name, URL, optional Bearer/OAuth).
+Environment variables, headers, scope and project path live under
+**Advanced**. **Open Raw Config** opens a schema-validated editor with an
+**Open in system editor** action, **Open config folder** reveals `mcp.json`,
+and the TUI has `/mcp config` parity.
+
 ### Native presets
 
 `fcode mcp presets` lists six credential-free, workspace-scoped servers:
@@ -217,9 +233,10 @@ engine as the daemon:
 - The stdio server never writes protocol noise to stdout.
 
 ::: warning Runtime boundary
-v1.0.1 ships the MCP server, native presets, remote server management, the
-schema lock, the SSRF guard, the bridge contract, and the management surface.
-The daemon's own agent tool loop still uses the native `fcode-tools` set —
+v1.0.2 ships the MCP server, native presets, remote server management, the
+schema lock, the SSRF guard, the bridge contract, and the refined management
+surface (two-tab add flow, raw config editor/system-open, Plugins/Skills tabs).
+The daemon's own agent tool loop still uses the native `fcode-tools` set:
 invoking external MCP servers from inside a provider turn is not part of this
 release. Connectors therefore feed MCP clients (editors, other agents) and the
 management panels. See `docs/ROADMAP.md`.
@@ -303,6 +320,6 @@ at a time, and cooperative cancellation. Details in
 
 ## See also
 
-- [Providers and Models](Providers-and-Models) — routes for the sessions these
+- [Providers and Models](Providers-and-Models): routes for the sessions these
   extensions talk to.
-- [Troubleshooting](Troubleshooting) — MCP servers that will not start.
+- [Troubleshooting](Troubleshooting): MCP servers that will not start.

@@ -3,7 +3,7 @@
 This page covers the surface you touch every day: what happens when you type
 while a turn is running, what a pasted screenshot becomes, how the transcript
 stays short when one request fans out into dozens of tool calls, and where to
-look when you want the whole picture of the current session. v1.0.1 shipped
+look when you want the whole picture of the current session. v1.0.2 shipped
 these as parity features, so the desktop app and the TUI do the same thing in
 each case. One shows HTML, the other shows cells, both from the same daemon
 events.
@@ -121,7 +121,7 @@ apply, is covered in [Architecture and Safety](Architecture-and-Safety).
 
 ## See also
 
-- [CLI and TUI](CLI-and-TUI) — every subcommand, key, and slash command.
-- [Desktop App](Desktop-App) — the AppShell, panels, and settings.
-- [Providers and Models](Providers-and-Models) — image-capable routes and
+- [CLI and TUI](CLI-and-TUI): every subcommand, key, and slash command.
+- [Desktop App](Desktop-App): the AppShell, panels, and settings.
+- [Providers and Models](Providers-and-Models): image-capable routes and
   attachment limits.

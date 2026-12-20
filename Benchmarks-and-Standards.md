@@ -6,46 +6,69 @@ Measured numbers and pinned protocol versions.
 
 | Field | Ubuntu runner | Windows runner |
 |---|---|---|
-| Runner | `ubuntu-24.04` (GitHub-hosted) | `windows-latest` (GitHub-hosted) |
+| Runner | `ubuntu-latest (GitHub-hosted)` | `windows-latest (GitHub-hosted)` |
 | Platform | Linux x86_64 | Windows x64 |
-| Rust | rustc 1.100.1 | rustc 1.100.1 |
-| Date | 2026-12-19 | 2026-12-19 |
+| Rust | `rustc 1.100.1 (20ddd0171 2026-11-25)` | `rustc 1.100.1 (20ddd0171 2026-11-25)` |
+| Timer | `hyperfine 2.0.0` | .NET `Stopwatch` |
+| Generated at | 2026-12-19T23:18:56Z | 2026-12-19T23:18:56Z |
 
-Raw JSON: `benchmarks/results.json` and `benchmarks/harness-bench-v1.0.1.json`,
+Raw JSON: `benchmarks/results.json` and `benchmarks/harness-bench-v1.0.2.json`,
 recorded in CI
-[run 50414053062](https://github.com/ftooling/fcode/actions/runs/50414053062).
-Reproduce with `scripts/bench-compare.sh`.
+[run 50552398228](https://github.com/ftooling/fcode/actions/runs/50552398228).
+Reproduce with `scripts/bench-compare.sh` and
+`scripts/bench-compare-windows.ps1`.
 
-## Live competitor: opencode v2.6.4
+## Multi-competitor startup
 
-Installed on both runners in the same job; `claude`, `codex`, `cline`,
-`continue`, `zed`, and `aider` were not installed and are marked
-`installed:false`.
+Tools installed on both runners where available; unavailable cells are marked
+`N/A (not installed)` / `N/A (install failed)` in the JSON and documentation tables.
 
-| Command | fcode median | opencode median |
-|---|---:|---:|
-| `--version` (Ubuntu, warm) | **0.96 ms** | 92.96 ms |
-| `--help` (Ubuntu, warm) | **0.90 ms** | 93.43 ms |
-| `--version` (Windows) | **18.68 ms** | 119.48 ms |
-| `--help` (Windows) | **18.32 ms** | 121.23 ms |
+| Tool | Ubuntu `--version` warm | Windows `--version` warm | Ubuntu peak RSS | Cold `--version` (Ubuntu) | Binary (Ubuntu / Windows) |
+|---|---:|---:|---:|---:|---:|
+| `fcode` | 1.10 ms | 31.27 ms | 4.1 MiB | 1.03 ms | 23.5 MB / 17.2 MB |
+| `opencode` | 81.50 ms | 196.18 ms | 88.9 MiB | 79.88 ms | 270.5 MB / 272.6 MB |
+| `claude` | 10.39 ms | 62.34 ms | 40.2 MiB | 9.45 ms | 324.4 MB / 326.5 MB |
+| `codex` | 36.83 ms | 115.63 ms | 48.9 MiB | 34.74 ms | 0.0 MB / 0.0 MB |
+| `gemini` | 1291.13 ms | 2642.90 ms | 211.4 MiB | 1244.44 ms | 0.0 MB / 0.0 MB |
+| `aider` | 613.87 ms | 1308.44 ms | 75.8 MiB | 615.78 ms | 0.0 MB / 0.1 MB |
 
-Peak RSS for the Ubuntu `--version` probe: **4.2 MiB** warm vs **88.7 MiB**.
-Binary footprint: **23.3 MB** (Ubuntu) / **17.2 MB** (Windows) vs **270.5 MB** /
-**272.6 MB**. Cold runs and every sample are in the JSON.
+## Full warm and cold startup tables
+
+### Warm startup median
+
+| Tool | Ubuntu `--version` | Ubuntu `--help` | Windows `--version` | Windows `--help` |
+|---|---:|---:|---:|---:|
+| `fcode` | 1.10 ms | 1.01 ms | 31.27 ms | 31.29 ms |
+| `opencode` | 81.50 ms | 85.04 ms | 196.18 ms | 191.30 ms |
+| `claude` | 10.39 ms | 35.80 ms | 62.34 ms | 122.94 ms |
+| `codex` | 36.83 ms | 37.15 ms | 115.63 ms | 110.80 ms |
+| `gemini` | 1291.13 ms | 1242.84 ms | 2642.90 ms | 2661.53 ms |
+| `aider` | 613.87 ms | 627.22 ms | 1308.44 ms | 1381.21 ms |
+
+### Cold startup median
+
+| Tool | Ubuntu `--version` | Ubuntu `--help` | Windows `--version` | Windows `--help` |
+|---|---:|---:|---:|---:|
+| `fcode` | 1.03 ms | 1.06 ms | 31.32 ms | 31.29 ms |
+| `opencode` | 79.88 ms | 77.75 ms | 186.37 ms | 190.93 ms |
+| `claude` | 9.45 ms | 34.82 ms | 53.67 ms | 105.96 ms |
+| `codex` | 34.74 ms | 36.78 ms | 124.26 ms | 109.47 ms |
+| `gemini` | 1244.44 ms | 1251.39 ms | 2632.72 ms | 2645.44 ms |
+| `aider` | 615.78 ms | 626.74 ms | 1309.13 ms | 1329.73 ms |
 
 ## fcode internal metrics
 
-| Metric | Measured |
-|---|---:|
-| Daemon RSS idle (Ubuntu) | 13.6 MiB |
-| Daemon RSS 10 sessions (Ubuntu) | 14.3 MiB |
-| Hash read 20k lines (Ubuntu / Windows) | 1.51 ms / 1.28 ms |
-| 200 atomic LINE#HASH edits (Ubuntu / Windows) | 3.86 ms / 4.44 ms |
-| Hash edit throughput (Ubuntu / Windows) | 51,828 / 45,006 edits/s |
-| Nucleo repo search (Ubuntu / Windows) | 26.57 ms / 1.31 ms |
-| MCP DuplexStream dispatch median | 0.41 ms |
-| Hybrid memory RRF k=60 median (1,000 events) | 2.74 ms |
-| Hermes Harness-Bench | 7/7 (100.0%) in 4.09 ms |
+| Metric | Ubuntu runner | Windows runner |
+|---|---:|---:|
+| Daemon RSS, idle | 13.6 MiB | N/A |
+| Daemon RSS, 10 sessions | 14.3 MiB | N/A |
+| Hash read, 20k lines | 1.43 ms | 1.74 ms |
+| 200 atomic LINE#HASH edits | 3.50 ms | 5.93 ms |
+| Hash edit throughput | 57,201 edits/s | 33,720 edits/s |
+| Repository search median | 24.44 ms | 2.06 ms |
+| In-process MCP dispatch median | 0.33 ms | N/A |
+| SQLite WAL + sqlite-vec + FTS5 RRF (`k=60`) median | 2.18 ms | N/A |
+| Hermes Harness-Bench | 7/7 (100.0%) in 4.63 ms | N/A |
 
 Full methodology and caveats: [docs/BENCHMARKS.md](https://github.com/ftooling/fcode/blob/main/docs/BENCHMARKS.md).
 A micro-benchmark is evidence for the named path only; it is not a product-wide

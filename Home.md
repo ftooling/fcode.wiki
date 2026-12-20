@@ -4,10 +4,10 @@
 the journal and the agent loop; a Ratatui terminal, a Tauri v2 desktop app, and
 a headless CLI are clients of that daemon.
 
-Version: **v1.0.1** · License: **AGPL-3.0-or-later** · Documentation:
+Version: **v1.0.2** · License: **AGPL-3.0-or-later** · Documentation:
 **https://ftooling.dev/fcode/** · Repository: **private**
 
-## What is in v1.0.1
+## What is in v1.0.2
 
 - `/connect` searches an embedded catalog of 330 providers (a models.dev
   snapshot) and connects one with `fcode providers add <id>`. Twenty-four
@@ -31,7 +31,7 @@ Version: **v1.0.1** · License: **AGPL-3.0-or-later** · Documentation:
   the telemetry SQLite roundtrip, brand-spec determinism, and dispatch
   throughput.
 
-### New in v1.0.1
+### New in v1.0.2
 
 - Choosing a WSL distribution (`wsl:<distro>`) or an SSH host routes `git_*`,
   `run_command`, and `project_diagnostics` inside that environment instead of
@@ -113,7 +113,7 @@ fcode models                     # the strict allowlist and readiness
 fcode is developed in a private repository and has no published release yet.
 The PowerShell, curl, Homebrew, Scoop, and NSIS installers are real scripts
 that download from GitHub Releases, so they fail until a `v*` tag exists. Build
-from source — see [Getting Started](Getting-Started).
+from source: see [Getting Started](Getting-Started).
 :::
 
 ## Contributing and security
@@ -121,5 +121,5 @@ from source — see [Getting Started](Getting-Started).
 See [Contributing](https://github.com/ftooling/fcode/blob/main/CONTRIBUTING.md)
 for the gates (`just ci`), the code invariants, and the ADR policy. Report
 vulnerabilities through GitHub Private Vulnerability Reporting or
-security@ftooling.dev, never in a public issue — see
+security@ftooling.dev, never in a public issue: see
 [SECURITY.md](https://github.com/ftooling/fcode/blob/main/SECURITY.md).

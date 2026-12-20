@@ -2,14 +2,14 @@
 
 `fcode` is one binary: it starts the TUI, runs headless turns, orchestrates
 swarms, and manages the daemon. The TUI (`fcode-tui`) is a Ratatui client that
-speaks HTTP and SSE to the daemon — it never owns a second history.
+speaks HTTP and SSE to the daemon: it never owns a second history.
 
 ## `fcode --help`
 
-Verbatim output on v1.0.1:
+Verbatim output on v1.0.2:
 
 ```text
-fcode — native coding-agent harness
+fcode: native coding-agent harness
 
 USAGE:
     fcode                        Start the interactive TUI
@@ -54,7 +54,7 @@ SWARM OPTIONS:
 There is no built-in default route. `fcode run` resolves `--model`, then
 `FCODE_MODEL`, then the first ready route; with nothing ready it stops and
 points at `fcode providers add <id>` instead of picking a provider on your
-behalf. `fcode --version` prints the package version (`fcode 1.0.1`).
+behalf. `fcode --version` prints the package version (`fcode 1.0.2`).
 
 ## Headless runs
 
@@ -180,8 +180,9 @@ lists.
 | `/agents` | open the swarm drawer and inter-agent messages |
 | `/research <topic>` | multi-step repository research with a report |
 | `/memory remember\|search\|list\|prune` | CoALA memory and journal search |
-| `/mcp` | native presets, remote servers, and configured MCP entries |
-| `/plugins`, `/skills` | extension hubs |
+| `/mcp`, `/mcp config` | native presets, remote servers, configured MCP entries; raw MCP config |
+| `/plugins`, `/skills` | extension hubs (plugins and skill sources separately) |
+| `/rename <title>` | rename the active session |
 | `/automations` | scheduled fail-closed jobs (`/schedule` is the alias) |
 | `/usage`, `/cost` | token usage and elapsed time |
 | `/telemetry` | local token and latency summary |
@@ -199,19 +200,19 @@ Unknown commands land in the status line as ``unknown command `/foo` ``.
 
 ### Overlays
 
-- **Palette** (<kbd>Ctrl</kbd>+<kbd>P</kbd>) — filterable list of every slash command.
-- **Model picker** — only routes whose provider is ready are selectable.
-- **Session tree** — parent links, branch switching, branch creation.
-- **Workspace picker** — directory browser; <kbd>Backspace</kbd> goes to the parent.
-- **Memory** — CoALA items and journal search hits.
-- **MCP** — configured servers with transport, scope, and enabled state.
-- **Help** — the key and command reference above.
+- **Palette** (<kbd>Ctrl</kbd>+<kbd>P</kbd>): filterable list of every slash command.
+- **Model picker**: only routes whose provider is ready are selectable.
+- **Session tree**: parent links, branch switching, branch creation.
+- **Workspace picker**: directory browser; <kbd>Backspace</kbd> goes to the parent.
+- **Memory**: CoALA items and journal search hits.
+- **MCP**: configured servers with transport, scope, and enabled state.
+- **Help**: the key and command reference above.
 
 ### Status line
 
 The status line reports the live state of the client: connection, palette hints,
 whether a turn is running, workspace confirmation, and errors pushed by the
-daemon. It is the quickest way to see why a prompt was refused — for example a
+daemon. It is the quickest way to see why a prompt was refused: for example a
 `/swarm` issued before the workspace is confirmed.
 
 ## Editor integration
@@ -229,6 +230,9 @@ for the protocol versions involved.
 
 ## See also
 
-- [Desktop App](Desktop-App) — the same engine in a GUI.
-- [Providers and Models](Providers-and-Models) — routes and the allowlist.
-- [Extensions](Extensions-MCP-Plugins-Skills) — MCP, skills, plugins, connectors.
+- [Desktop App](Desktop-App): the same engine in a GUI.
+- [Providers and Models](Providers-and-Models): routes and the allowlist.
+- [Extensions](Extensions-MCP-Plugins-Skills): MCP, skills, plugins, connectors.
+
+
+TUI session commands include `/new`, `/rename <title>`, `/delete confirm`, `/copy`, `/open`, and `/brand` (wordmark reveal). Typing `@` opens a fuzzy picker over git-tracked files; Tab or Enter inserts `@path`, and sending attaches the referenced file content as bounded context.
